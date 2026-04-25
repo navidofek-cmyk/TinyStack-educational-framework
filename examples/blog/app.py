@@ -149,6 +149,54 @@ def not_found():
     return Response({"chyba": "Stránka nenalezena", "tip": "Zkus /posts nebo /"}, status_code=404)
 
 
+def print_cheatsheet(host="localhost", port=8888):
+    BASE = f"http://{host}:{port}"
+    W = 58
+    print()
+    print("┌" + "─" * W + "┐")
+    print(f"│{'  TinyStack Blog — curl cheatsheet':^{W}}│")
+    print("├" + "─" * W + "┤")
+    cmds = [
+        ("Přehled blogů", f"curl {BASE}/"),
+        ("Seznam postů", f"curl {BASE}/posts"),
+        ("Detail postu", f"curl {BASE}/posts/1"),
+        ("", ""),
+        ("── Autentizace ─────────────────────────────────────", ""),
+        (
+            "Login (admin/tajne)",
+            f"curl -s -X POST {BASE}/login \\\n"
+            f"│       -H 'Content-Type: application/json' \\\n"
+            f'│       -d \'{{"username":"admin","password":"tajne"}}\'',
+        ),
+        ("", ""),
+        ("── Po přihlášení (nahraď TOKEN) ────────────────────", ""),
+        ("Můj profil", f"curl {BASE}/me \\\n│       -H 'Authorization: Bearer TOKEN'"),
+        (
+            "Vytvoř post",
+            f"curl -X POST {BASE}/posts \\\n"
+            f"│       -H 'Authorization: Bearer TOKEN' \\\n"
+            f"│       -H 'Content-Type: application/json' \\\n"
+            f'│       -d \'{{"title":"Ahoj","body":"Obsah"}}\'',
+        ),
+    ]
+    for label, cmd in cmds:
+        if label.startswith("──"):
+            print("├" + "─" * W + "┤")
+            print(f"│  {label:<{W - 2}}│")
+        elif label == "":
+            if cmd == "":
+                print("│" + " " * W + "│")
+        else:
+            print(f"│  {label + ':':<{W - 2}}│")
+            for line in cmd.split("\n"):
+                print(f"│    {line:<{W - 4}}│")
+            print("│" + " " * W + "│")
+    print("└" + "─" * W + "┘")
+    print()
+
+
 if __name__ == "__main__":
-    print("Spouštím TinyStack Blog...")
+    host = app.settings.host if app.settings.host != "0.0.0.0" else "localhost"
+    port = app.settings.port
+    print_cheatsheet(host, port)
     app.run()
